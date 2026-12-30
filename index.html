@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>교회학교 출석부</title>
+<title>능동교회 교회학교 출석부</title>
+<link rel="icon" type="image/png" href="logo.png"><link rel="apple-touch-icon" href="logo.png">
+<meta property="og:title" content="능동교회 교회학교 출석부"><meta property="og:description" content="담당 교역자와 교사용"><meta property="og:type" content="website">
+<meta property="og:url" content="https://jmwithsh-creator.github.io/attendance/"><meta property="og:image" content="https://jmwithsh-creator.github.io/attendance/logo.png">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Jua&display=swap">
@@ -16,7 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans
 .band{padding-inline:max(4vw,16px)}.in{max-width:1240px;margin:auto}
 header{background:var(--sky);padding-top:22px}
 h1,h2,.num,.stamp{font-family:Jua,"Apple SD Gothic Neo",sans-serif;font-weight:400;line-height:1.1;margin:0}
-h1{font-size:clamp(32px,5vw,46px)}h2{font-size:25px}
+h1{font-size:clamp(26px,4vw,40px);display:flex;align-items:center;gap:12px;line-height:1.15}h1 img{flex:none;border-radius:50%;width:clamp(50px,6vw,60px);height:auto}h1 span span{display:inline-block}h2{font-size:25px}
 p{margin:0}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -87,7 +90,7 @@ label{display:grid;gap:4px;font-weight:600}label span{font-weight:400;color:var(
 </head>
 <body>
 <header class="band"><div class="in">
- <div class="row sp"><h1>교회학교 출석부</h1>
+ <div class="row sp"><h1><img src="logo.png" alt="한국기독교장로회 로고" width="56" height="56"><span>능동교회 <span>교회학교 출석부</span></span></h1>
   <div class="row"><button id="prev" aria-label="한 주 전">이전 주</button><input id="date" type="date" aria-label="출석 날짜"><button id="next" aria-label="한 주 뒤">다음 주</button><button class="txt" id="out" hidden>로그아웃</button></div></div>
  <nav role="tablist"><button role="tab" data-tab="all">전체</button><button role="tab" data-tab="check">부서별 출석</button><button role="tab" data-tab="parents">부모님</button><button role="tab" data-tab="roster">명단</button><button role="tab" data-tab="records">기록</button></nav>
 </div></header>
