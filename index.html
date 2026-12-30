@@ -19,7 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans
 .band{padding-inline:max(4vw,16px)}.in{max-width:1240px;margin:auto}
 header{background:var(--sky);padding-top:22px}
 h1,h2,.num,.stamp{font-family:Jua,"Apple SD Gothic Neo",sans-serif;font-weight:400;line-height:1.1;margin:0}
-h1{font-size:clamp(26px,4vw,40px);display:flex;align-items:center;gap:12px;line-height:1.15}h1 img{flex:none;border-radius:50%;width:clamp(50px,6vw,60px);height:auto}h1 span span{display:inline-block}h2{font-size:25px}
+h1{font-size:clamp(26px,4vw,40px);display:flex;align-items:center;gap:12px;line-height:1.15}h1 img{flex:none;border-radius:50%;width:clamp(50px,6vw,60px);height:auto}h1 span span{display:inline-block}#home{border:0;padding:0;border-radius:50%;flex:none;line-height:0}h2{font-size:25px}
 p{margin:0}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -92,7 +92,7 @@ label{display:grid;gap:4px;font-weight:600}label span{font-weight:400;color:var(
 </head>
 <body>
 <header class="band"><div class="in">
- <div class="row sp"><h1><img src="logo.png" alt="한국기독교장로회 로고" width="56" height="56"><span>능동교회 <span>교회학교 출석부</span></span></h1>
+ <div class="row sp"><h1><button id="home" aria-label="처음 페이지로" title="처음 페이지로"><img src="logo.png" alt="한국기독교장로회 로고" width="56" height="56"></button><span>능동교회 <span>교회학교 출석부</span></span></h1>
   <div class="row"><button id="prev" aria-label="한 주 전">이전 주</button><input id="date" type="date" aria-label="출석 날짜"><button id="next" aria-label="한 주 뒤">다음 주</button><button class="txt" id="out" hidden>로그아웃</button></div></div>
  <nav role="tablist"><button role="tab" data-tab="all">전체</button><button role="tab" data-tab="check">부서별<span class="wide"> 출석</span></button><button role="tab" data-tab="parents">부모님</button><button role="tab" data-tab="roster">명단</button><button role="tab" data-tab="records">기록</button><button role="tab" data-tab="came">출석자</button></nav>
 </div></header>
@@ -413,6 +413,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('gCopy').onclick=()=>{const{g,p,n}=present(),by=new Map();p.forEach(x=>by.set(x[1],[...(by.get(x[1])||[]),x[0]]));copy([`[${koDay(S.date)} 출석자]`,`아이 ${n}명, 부모님 ${p.length}명`,...g.map(x=>`\n${x.t} ${x.l.length}명\n${x.l.map(y=>y[0]).join(', ')}`),...(p.length?[`\n부모님 ${p.length}명`,...[...by].map(([m,l])=>`${m}: ${l.join(', ')}`)]:[])].join('\n'),'출석자 명단을 복사했습니다.')};
 $('q').oninput=e=>{S.q=e.target.value;render()};$('pq').oninput=e=>{S.pq=e.target.value;render()};
 const go=d=>{if(!d)return render();S.date=d;S.picked=d!==sunday();fresh='';S.open.clear();watchDay()};
+/* 교단 마크: 이번 주 전체 화면으로 */
+$('home').onclick=()=>{S.tab='all';try{history.replaceState(null,'','#all')}catch{}if(S.date!==sunday())go(sunday());render();scrollTo(0,0)};
 $('date').onchange=e=>go(e.target.value);$('prev').onclick=()=>go(shift(S.date,-7));$('next').onclick=()=>go(shift(S.date,7));
 $('add1').onclick=$('add2').onclick=$('bAdd').onclick=()=>edit();$('paste2').onclick=$('bPaste').onclick=paste;
 $('bDemo').onclick=startDemo;$('endDemo').onclick=()=>{demo=false;if(real)use(real);else{use(null);showLogin()}};
