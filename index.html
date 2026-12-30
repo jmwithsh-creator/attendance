@@ -168,11 +168,13 @@ const TABS=['all','check','parents','roster','records'];
 const S={tab:'all',dept:'',date:sunday(),picked:false,q:'',cls:'',st:'all',pq:'',mk:'',by:'mk',open:new Set(),edit:null};
 let real=null,db=null,demo=false,kids=[],marks=new Map(),gotKids=false,gotMarks=false,offK=null,offM=null,fresh='',recRun=0,connected=false;
 const busy=new Set();
+/* 2027년 부서별 재적명단이 기준이라, 그 전 날짜를 열어도 2027년 학년으로 보인다 */
+const BASE=2027;
 /* 세는나이 기준: 고3(19세)까지. 해가 바뀌면 학년과 부서가 저절로 올라간다 */
 const DEPTS=[['baby','영유아부',0,4],['kinder','유치부',5,7],['child','어린이부',8,13],['teen','청소년부',14,19]];
 const AUTO=/^(미취학|졸업|\d+세|[초중고]\d)$/;
 const byAge=a=>a>19?'졸업':a>16?'고'+(a-16):a>13?'중'+(a-13):a>7?'초'+(a-7):Math.max(a,0)+'세';
-const ageOf=k=>{if(k.y)return Math.max(0,+S.date.slice(0,4)-k.y+1);const m=/^(초|중|고)(\d)$/.exec(k.cls||'');if(m)return{초:7,중:13,고:16}[m[1]]+ +m[2];const n=/^(\d+)세$/.exec(k.cls||'');return n?+n[1]:null};
+const ageOf=k=>{if(k.y)return Math.max(0,Math.max(BASE,+S.date.slice(0,4))-k.y+1);const m=/^(초|중|고)(\d)$/.exec(k.cls||'');if(m)return{초:7,중:13,고:16}[m[1]]+ +m[2];const n=/^(\d+)세$/.exec(k.cls||'');return n?+n[1]:null};
 const label=k=>k.y&&(!k.cls||AUTO.test(k.cls))?byAge(ageOf(k)):k.cls||'';
 const deptOf=k=>{const a=ageOf(k);return a===null?'etc':a>19?'grad':DEPTS.find(d=>a<=d[3])[0]};
 const deptName=d=>DEPTS.find(x=>x[0]===d)?.[1]||{etc:'부서 미정',grad:'졸업'}[d]||'전체 부서';
