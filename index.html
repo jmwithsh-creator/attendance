@@ -63,6 +63,8 @@ main{padding-block:22px 90px}
 .names small{font-weight:400;flex:none}.names [aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--on)}
 .list h3{margin:22px 0 4px;font-size:18px}
 .list a{white-space:nowrap}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 18px;margin:0;padding:0;list-style:none}.who li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-block:7px;font-weight:600}.who small{font-weight:400;color:var(--soft);flex:none}
+#gList h2{margin-top:28px;padding-bottom:6px;border-bottom:2px solid var(--ink)}#gList h2 small{font-size:17px}
 .pb{display:grid;gap:6px;flex:none;max-width:52%}
 .list [data-head][aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--on)}
 .kid>.txt{margin:-6px 6px 6px;font-weight:400;color:var(--soft)}
@@ -84,7 +86,7 @@ label{display:grid;gap:4px;font-weight:600}label span{font-weight:400;color:var(
 #toast{position:fixed;inset:auto 16px 18px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 16px;display:flex;gap:12px;align-items:center;min-height:52px}
 #toast button{border-color:currentColor}
 .foot{color:var(--soft);font-size:14px;margin-top:34px;max-width:75ch}
-@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}nav button{padding-inline:12px}}
+@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}nav{gap:0}nav button{padding-inline:9px}.wide{display:none}}
 @media(prefers-reduced-motion:no-preference){.here .stamp.new{animation:st .22s ease-out}@keyframes st{from{transform:rotate(-20deg) scale(1.5);opacity:.3}}}
 </style>
 </head>
@@ -92,7 +94,7 @@ label{display:grid;gap:4px;font-weight:600}label span{font-weight:400;color:var(
 <header class="band"><div class="in">
  <div class="row sp"><h1><img src="logo.png" alt="한국기독교장로회 로고" width="56" height="56"><span>능동교회 <span>교회학교 출석부</span></span></h1>
   <div class="row"><button id="prev" aria-label="한 주 전">이전 주</button><input id="date" type="date" aria-label="출석 날짜"><button id="next" aria-label="한 주 뒤">다음 주</button><button class="txt" id="out" hidden>로그아웃</button></div></div>
- <nav role="tablist"><button role="tab" data-tab="all">전체</button><button role="tab" data-tab="check">부서별 출석</button><button role="tab" data-tab="parents">부모님</button><button role="tab" data-tab="roster">명단</button><button role="tab" data-tab="records">기록</button></nav>
+ <nav role="tablist"><button role="tab" data-tab="all">전체</button><button role="tab" data-tab="check">부서별<span class="wide"> 출석</span></button><button role="tab" data-tab="parents">부모님</button><button role="tab" data-tab="roster">명단</button><button role="tab" data-tab="records">기록</button><button role="tab" data-tab="came">출석자</button></nav>
 </div></header>
 <div class="band demo" id="demo" hidden><div class="in row sp"><span>연습용 가상 명단입니다. 저장되지 않습니다.</span><button id="endDemo">연습 끝내기</button></div></div>
 <main class="band"><div class="in">
@@ -131,6 +133,10 @@ label{display:grid;gap:4px;font-weight:600}label span{font-weight:400;color:var(
   <h2 style="margin-top:0">최근 8주 출석</h2><p id="recP"></p><div id="bars"></div>
   <h2>2주 이상 연속 결석</h2><p>출석 기록이 있는 주만 셉니다. 심방이나 안부 연락에 참고하세요.</p><div class="list" id="away"></div>
  </section>
+ <section id="came" hidden>
+  <div class="row sp"><div><p id="gDay"></p><p class="num" id="gCount"></p></div><button class="go" id="gCopy">출석자 명단 복사</button></div>
+  <div id="gList"></div>
+ </section>
  <p class="foot">아이와 보호자의 개인정보가 담긴 페이지입니다. 비밀번호를 단체방에 올리지 말고, 함께 쓰는 기기에서는 끝난 뒤 로그아웃해 주세요.</p>
 </div></main>
 <dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT"></h2>
@@ -164,7 +170,7 @@ const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const shift=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
 const sunday=()=>{const d=new Date();d.setDate(d.getDate()-d.getDay());return iso(d)};
 const koDay=s=>parse(s).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
-const TABS=['all','check','parents','roster','records'];
+const TABS=['all','check','parents','roster','records','came'];
 const S={tab:'all',dept:'',date:sunday(),picked:false,q:'',cls:'',st:'all',pq:'',mk:'',by:'mk',open:new Set(),edit:null};
 let real=null,db=null,demo=false,kids=[],marks=new Map(),gotKids=false,gotMarks=false,offK=null,offM=null,fresh='',recRun=0,connected=false;
 const busy=new Set();
@@ -256,6 +262,17 @@ function parents(){
  show.sort((a,b)=>(S.by==='mk'?mkSort(a.mk,b.mk):0)||nm(a).localeCompare(nm(b),'ko'));
  put($('homes'),(S.by==='mk'?ms.map(m=>{const g=show.filter(h=>h.mk===m);return g.length?`<h3>${esc(m||'목장 미정')} ${g.length}가정</h3>`+g.map(row).join(''):''}).join(''):show.map(row).join(''))||'<div>조건에 맞는 부모님이 없습니다.</div>');
 }
+/* 선택한 날짜의 출석자만: 아이는 부서별, 부모님은 목장별 */
+const bare=n=>String(n||'').replace(/^배우자 /,'');
+function present(){
+ const g=[...DEPTS.map(d=>d[0]),'etc'].map(d=>({t:deptName(d),l:kids.filter(k=>deptOf(k)===d&&marks.has(k.id)).map(k=>[k.name,label(k)])})).filter(x=>x.l.length);
+ const p=homes().sort((a,b)=>mkSort(a.mk,b.mk)||bare(a.p1||a.p2).localeCompare(bare(b.p1||b.p2),'ko')).flatMap(h=>[[h.hid,h.p1],[h.hid2,h.p2]].filter(x=>x[0]&&x[1]&&marks.has(x[0])).map(x=>[bare(x[1]),h.mk||'목장 미정']));
+ return{g,p,n:g.reduce((a,x)=>a+x.l.length,0)}}
+function cameTab(){
+ const{g,p,n}=present(),box=(t,l)=>`<h2>${esc(t)} <small>${l.length}명</small></h2><ul class="who">${l.map(x=>`<li><span>${esc(x[0])}</span><small>${esc(x[1])}</small></li>`).join('')}</ul>`;
+ $('gDay').textContent=koDay(S.date);$('gCount').innerHTML=gotMarks?`${n+p.length}명 출석 <small>아이 ${n}명, 부모님 ${p.length}명</small>`:'불러오는 중';$('gCopy').disabled=!(n+p.length);
+ put($('gList'),g.map(x=>box(x.t,x.l)).join('')+(p.length?box('부모님',p):'')||(gotMarks?'<p>아직 출석한 사람이 없습니다.</p>':''));
+}
 function put(el,h){if(el._h===h)return;const f=el.contains(document.activeElement)?document.activeElement.dataset.f:null;el._h=h;el.innerHTML=h;if(f)[...el.querySelectorAll('[data-f]')].find(x=>x.dataset.f===f)?.focus()}
 const chip=(a,v,cur,t)=>`<button data-${a}="${esc(v)}" data-f="${a}${esc(v)}" aria-pressed="${v===cur}">${esc(t)}</button>`;
 
@@ -286,7 +303,7 @@ function render(){
  put($('kids'),show.map(k=>{const on=marks.has(k.id),op=on||S.open.has(k.id);return`<article class="kid${on?' here':''}"><button class="hit" data-mark="${esc(k.id)}" data-f="m${esc(k.id)}" aria-pressed="${on}"><span><b style="color:var(--ink)">${esc(k.name)}</b>${esc(label(k)||'반 없음')}</span><span class="stamp${fresh===k.id?' new':''}"${on?' style="color:var(--on)"':''}>출석</span></button>${op?folk(k):''}${on?'':`<button class="txt" data-open="${esc(k.id)}" data-f="o${esc(k.id)}">${op?'부모님 정보 닫기':'출석 전에 부모님 보기'}</button>`}</article>`}).join('')||'<p>조건에 맞는 아이가 없습니다.</p>');
  $('rosterT').textContent='전체 명단 '+kids.length+'명';
  put($('rows'),ds.map(d=>{const g=kids.filter(k=>deptOf(k)===d);return g.length?`<h3>${deptName(d)} ${g.length}명</h3>`+g.map(k=>`<div><div><b>${esc(k.name)}</b> ${esc(label(k))}<p>${esc([k.p1,k.t1,k.p2,k.t2,k.mk].filter(Boolean).join(' '))||'보호자 정보 없음'}</p></div><button data-edit="${esc(k.id)}" data-f="e${esc(k.id)}" aria-label="${esc(k.name)} 수정">수정</button></div>`).join(''):''}).join(''));
- parents();
+ parents();cameTab();
  if(S.tab==='records')records();
 }
 let recKey='';
@@ -393,6 +410,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.copy)copy(d.copy,'번호를 복사했습니다.');
  else if(d.edit)edit(d.edit);
  else if('cls'in d){S.cls=d.cls;render()}else if(d.st){S.st=d.st;render()}else if('mk'in d){S.mk=d.mk;render()}else if(d.by){S.by=d.by;render()}});
+$('gCopy').onclick=()=>{const{g,p,n}=present(),by=new Map();p.forEach(x=>by.set(x[1],[...(by.get(x[1])||[]),x[0]]));copy([`[${koDay(S.date)} 출석자]`,`아이 ${n}명, 부모님 ${p.length}명`,...g.map(x=>`\n${x.t} ${x.l.length}명\n${x.l.map(y=>y[0]).join(', ')}`),...(p.length?[`\n부모님 ${p.length}명`,...[...by].map(([m,l])=>`${m}: ${l.join(', ')}`)]:[])].join('\n'),'출석자 명단을 복사했습니다.')};
 $('q').oninput=e=>{S.q=e.target.value;render()};$('pq').oninput=e=>{S.pq=e.target.value;render()};
 const go=d=>{if(!d)return render();S.date=d;S.picked=d!==sunday();fresh='';S.open.clear();watchDay()};
 $('date').onchange=e=>go(e.target.value);$('prev').onclick=()=>go(shift(S.date,-7));$('next').onclick=()=>go(shift(S.date,7));
